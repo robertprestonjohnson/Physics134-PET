@@ -78,34 +78,24 @@ int PET::dacLoad(int DAC, bool writeEEPROM, int volt) {
 
     // --- Write and read from DAC ---
     res = rp_I2C_IOCTL_WriteBuffer(buf, 3);
-    #ifdef VERBOSE
-        printf("dacLoad: written string: %x %x %x\n", buf[0], buf[1], buf[2]);
-    #endif
-    char writehex[64];
-    snprintf(writehex, sizeof(writehex), "%x %x %x|", buf[0], buf[1], buf[2]);
-    
-    #ifdef VERBOSE
-        printf("dacLoad: DAC Write result: %d\n", res);
-    #endif
-    char writedec[64];
-    snprintf(writedec, sizeof(writedec), "|INT: %d  HEX:", res);
+	if (res != RP_OK) {
+		snprintf(logmsg, sizeof(logmsg), "dacLoad ERROR: DAC Write result: %d\n", res);
+		logger(logmsg);
+		return res;
+	}
+	snprintf(logmsg, sizeof(logmsg), "dacLoad written string: %02X %02X %02X\n", buf[0], buf[1], buf[2]);
+	logger(logmsg);
 
-    usleep(10000);
+    usleep(10000);   // a rather arbitrary delay before trying to read from the same DAC
 
     res = rp_I2C_IOCTL_ReadBuffer(buf, 5);
-    #ifdef VERBOSE
-        printf("dacLoad: DAC Read result: %d\n", res);
-    #endif
-    char readdec[64];
-    snprintf(readdec, sizeof(readdec), "|INT: %d   HEX: ", res);
-
-    #ifdef VERBOSE
-        printf("dacLoad: read bytes: %02X %02X %02X %02X %02X\n", buf[0], buf[1], buf[2], buf[3], buf[4]);
-    #endif
-    char readhex[64];
-    snprintf(readhex, sizeof(readhex), "%02X %02X %02X %02X %02X|",
-             buf[0], buf[1], buf[2], buf[3], buf[4]);
-
+    if (res != RP_OK) {
+        snprintf(logmsg, sizeof(logmsg), "dacLoad ERROR: DAC Read result: %d\n", res);
+		logger(logmsg);
+	}
+    snprintf(logmsg, sizeof(logmsg), "dacLoad read string: %02X %02X %02X %02X %02X|", buf[0], buf[1], buf[2], buf[3], buf[4]);
+	logger(logmsg);
+		
     if (writeEEPROM) {
         snprintf(logmsg, sizeof(logmsg), "dacLoad: the DAC and EEPROM were written to the value %d mV.\n", volt);
         logger(logmsg);
@@ -121,11 +111,15 @@ int PET::dacLoad(int DAC, bool writeEEPROM, int volt) {
     float vain3;
     uint32_t raw3;
     switch (DAC) {
-        case 1: rp_ApinGetValue(RP_AIN0, &vain3, &raw3); break;
-        case 2: rp_ApinGetValue(RP_AIN1, &vain3, &raw3); break;
-        case 3: rp_ApinGetValue(RP_AIN2, &vain3, &raw3); break;
-        case 4: rp_ApinGetValue(RP_AIN3, &vain3, &raw3); break;
+        case 1: res = rp_ApinGetValue(RP_AIN0, &vain3, &raw3); break;
+        case 2: res = rp_ApinGetValue(RP_AIN1, &vain3, &raw3); break;
+        case 3: res = rp_ApinGetValue(RP_AIN2, &vain3, &raw3); break;
+        case 4: res = rp_ApinGetValue(RP_AIN3, &vain3, &raw3); break;
     }
+	if (res != RP_OK) {
+		snprintf(logmsg, sizeof(logmsg), "dacLoad ERROR: ADC Read result: %d\n", res);
+		logger(logmsg);
+	}
     snprintf(logmsg, sizeof(logmsg), "dacLoad: read Voltage: %.3f V, Raw: %u\n", vain3, raw3);
     logger(logmsg);
     if (DAC < 3) {
