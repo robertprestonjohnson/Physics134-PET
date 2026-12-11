@@ -369,7 +369,7 @@ public:
 
         dac.voltage = 20;
         parser->add_opt('v', "mvolts").stow(dac.voltage)
-            .help("DAC voltage setting, in millivolts", "INT")
+            .help("Threshold setting in mV or HV setting in V", "INT")
             .show_default();
 
         dac.writeEE = "no";
