@@ -13,7 +13,7 @@
 
 int PET::stepperRotate (float angle, char const* sense) {
     // angle: rotation angle in degrees
-    // sense: rotation direction: forward or backward
+    // sense: rotation direction: forward (clockwise) or backward (counterclockwise)
     
     snprintf(logmsg, sizeof(logmsg), "stepperRotate: rotating the stage %f degrees in the %s direction\n", angle, sense);
 	logger(logmsg);

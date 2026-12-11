@@ -33,7 +33,7 @@ using namespace std;
 class PET
 {
 private:
-	const double Version = 2.3;   // Version of this code, 11/20/2026
+	const double Version = 2.34   // Version of this code, 12/11/2026
 	string version;
     arg::Parser* parser;          // Pointer to an instance of the arg command line parser
 
