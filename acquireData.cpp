@@ -615,7 +615,7 @@ int PET::acquireData(char const* dataFile, int* count, char const* trgtyp, char 
     }
     
     /* Write the histograms to a file */
-    FILE* fph = fopen("histogram.csv", "w");
+    FILE* fph = fopen("/tmp/histogram.csv", "w");
     if (fph != NULL) {
         fprintf(fph, "Pulse height histograms:\n");
         fprintf(fph, "Bin, Channel-A, Channel-B\n");
