@@ -48,7 +48,7 @@ int PET::dacLoad(int DAC, bool writeEEPROM, int volt) {
 	    else return (x - 33.45)/0.7501;
     };
 
-    float step = 0.806f; // mV per DAC step
+    float step = 0.806; // mV per DAC step
     uint16_t vsteps;
     if (volt > 0 && volt < 2500) {
         vsteps = roundf(volt / step);
@@ -152,7 +152,12 @@ int PET::dacLoad(int DAC, bool writeEEPROM, int volt) {
         snprintf(logmsg, sizeof(logmsg), "dacLoad: the DAC was written to the voltage %.1f mV; DAC=%d. No change to EEPROM.\n", dacValue*step, dacValue);
         logger(logmsg);
     }
-	UARTmsg("STATUS: DAC " + dacName[DAC] + " was set to " + to_string(dacValue*step) + " V\n");
+    if (DAC < 3) {
+        UARTmsg("STATUS: DAC " + dacName[DAC] + " was set to " + to_string(dacValue * step) + " mV\n");
+    }
+    else {
+        UARTmsg("STATUS: DAC " + dacName[DAC] + " was set to program a high voltage of " + to_string(dacValue * step * 0.4) + " V\n");
+    }
     
     // Read analog input pin (AIN)
     snprintf(logmsg, sizeof(logmsg), "dacLoad: pause %d seconds for the voltage to stabilize, and then measure it. . .\n",tpause);
